@@ -1,5 +1,5 @@
 use crate::{Part, read_to_vec};
-use color_eyre::eyre::{Report, Result, eyre};
+use color_eyre::eyre::{Report, Result};
 use log::info;
 use std::collections::HashMap;
 
@@ -7,7 +7,9 @@ pub fn run(part: &Part) -> Result<usize, Report> {
     let lines = read_to_vec("data/day1.txt")?;
     let mut counts: HashMap<usize, usize> = HashMap::new();
     lines
-        .iter().map(|s| s.parse::<usize>().unwrap())
+        .into_iter().map(|s| s.parse::<usize>())
+        .collect::<Result<Vec<_>, _>>()?
+        .into_iter()
         .for_each(|n| {counts.entry(n).and_modify(|n| *n += 1).or_insert(0); });
     let mut order = counts.iter().collect::<Vec<_>>();
 
@@ -18,13 +20,13 @@ pub fn run(part: &Part) -> Result<usize, Report> {
     }
     let total = order[0..3].into_iter().map(|(n, _c)| *n).product();
 
-    info!("Answer: {total}");
+    info!("total: {total}");
     Ok(total)
 }
 
 #[test]
 fn part1() -> Result<(), Report> {
-    let expected = 1191;
+    let expected = 16309368;
     let observed = run(&Part::One)?;
     assert_eq!(observed, expected);
     Ok(())
@@ -32,7 +34,7 @@ fn part1() -> Result<(), Report> {
 
 #[test]
 fn part2() -> Result<(), Report> {
-    let expected = 6858;
+    let expected = 60294190;
     let observed = run(&Part::Two)?;
     assert_eq!(observed, expected);
     Ok(())
